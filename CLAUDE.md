@@ -24,7 +24,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - GitHub は公開の予定
 
 作る順番：
-1. 段階1：ログイン、追加・完了・削除（元に戻す）・編集、表示の切り替え、進み具合、スマホ／パソコン幅、公開（未着手）
+1. 段階1：ログイン、追加・完了・削除（元に戻す）・編集、表示の切り替え、進み具合、スマホ／パソコン幅（確認用 Supabase で動作確認済み 2026-12-27）→ 次はユーザーに触ってもらう → 公開・Google ログイン
 2. 段階2：期日、カレンダー（月の表示→その日の一覧）、ドラッグで日付を移動（motto の作りを下敷き）
 3. 段階3：共有（リストに人を招待）
 4. あとで：ホーム画面に追加（PWA）、通知
@@ -34,16 +34,27 @@ GitHub：未作成（公開の予定）
 
 ## Commands
 
-- `npm run dev` — 開発サーバー（http://localhost:3000）
-- `npm run build` — 本番用ビルド
-- `npm run lint` — ESLint
+- `npm run dev` — 開発サーバー（http://localhost:3000）。`.env.local` に確認用 Supabase（todo-dev）の値が入っている
+- `npm test` / `npm run typecheck` / `npm run lint` / `npm run build` — テスト（Vitest）・型・コード・ビルドのチェック
+
+## 動作確認のルール
+
+- `.env.local` は確認用の Supabase プロジェクト `todo-dev`（本番のデータはない）。本番用は別プロジェクトにする
+- 確認用の人：todo-test-a@example.com / todo-test-b@example.com（パスワードはリポジトリに入れない）
+- データベースの決まり（RLS）を変えたら、2人のアカウントで「他人のタスクを読めない・直せない・足せない」「ログインしていない人は何もできない」を確かめる
 
 ## Architecture
 
-- Next.js 16（App Router）+ TypeScript + Tailwind CSS v4、`src/` ディレクトリ構成、import の別名 `@/*` → `src/*`
-- ページ本体：`src/app/page.tsx`、共通の枠とメタ情報：`src/app/layout.tsx`、全体の CSS：`src/app/globals.css`
-- Next.js 16 は以前と違う所があるので、書く前に `node_modules/next/dist/docs/` を読む（AGENTS.md）
+- Next.js 16（App Router, cacheComponents）+ TypeScript + Tailwind CSS v4、`@/*` → `src/*`
+- 画面はブラウザの中だけで動く：`src/components/TodoApp.tsx` が `onAuthStateChange` でログイン状態を見て `AuthScreen` / `NewPasswordScreen` / `TodoBoard` を切り替える
+- `TodoBoard.tsx`：一覧。押したら先に画面を変えて保存（`save()`）、失敗したら戻して「もう一度」。削除・完了したものを消すは「元に戻す」付き
+- 計算は `src/lib/todos.ts`、ログインのエラーの言葉は `src/lib/auth-messages.ts`（どちらもテストあり）。データベースとのやりとりは `src/lib/todo-api.ts`
+- データベース：`supabase/migrations/0001_init.sql`（lists / list_members / todos、RLS、`ensure_default_list()`）。変更は新しい番号の SQL を足して、Supabase の SQL Editor で流す
+- 色は `src/app/globals.css` の `@theme`（案A：空色）
+- Google ログインのボタンは `NEXT_PUBLIC_ENABLE_GOOGLE_LOGIN=true` で出る
 
 ## ハマりどころ
 
 - フォルダ名「設定」が日本語なので `create-next-app .` は npm の名前の制限で使えない。別の場所に `landing-page` という名前で作って中身を移した（package.json の name は `landing-page`）。
+- Next.js 16 の cacheComponents：render の中で `new Date()` などを呼ばない（日付カードは useSyncExternalStore で受け取る）
+- 書類フォルダが iCloud 同期のため、`node_modules` に「〇〇 2」の重複フォルダができることがある（tsc が止まったら `find . -name "* 2"`）
