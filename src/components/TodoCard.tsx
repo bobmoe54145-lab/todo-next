@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { checkTitle, stripeOf, type Todo } from "@/lib/todos";
+import { checkTitle, type Todo } from "@/lib/todos";
 import { CheckIcon, PencilIcon, TrashIcon } from "./Icons";
 import { FieldError } from "./ui";
 
 type Props = {
   todo: Todo;
+  stripe: string;
   editing: boolean;
   onToggle: () => void;
   onStartEdit: () => void;
@@ -16,13 +17,13 @@ type Props = {
 };
 
 /** タスク1件のカード */
-export default function TodoCard({ todo, editing, onToggle, onStartEdit, onCancelEdit, onRename, onRemove }: Props) {
+export default function TodoCard({ todo, stripe, editing, onToggle, onStartEdit, onCancelEdit, onRename, onRemove }: Props) {
   return (
     <li
       className={`card-lift flex min-h-16 items-center gap-1 rounded-[18px] border border-line border-l-[6px] py-2 pr-1.5 pl-1 shadow-card ${
         todo.done ? "bg-white/65" : "bg-white"
       }`}
-      style={{ borderLeftColor: stripeOf(todo.id) }}
+      style={{ borderLeftColor: stripe }}
     >
       {editing ? (
         <EditForm todo={todo} onSave={onRename} onCancel={onCancelEdit} />

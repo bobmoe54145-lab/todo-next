@@ -9,7 +9,7 @@ import {
   progressOf,
   restoreTodos,
   sortTodos,
-  stripeOf,
+  stripeMap,
   type Todo,
 } from "./todos";
 
@@ -85,12 +85,15 @@ describe("dateParts", () => {
   });
 });
 
-describe("stripeOf", () => {
-  it("同じ id はいつも同じ色、色は決めた5色のどれか", () => {
-    expect(stripeOf("abc")).toBe(stripeOf("abc"));
-    for (const id of ["1", "2", "x-y-z", "0f8c2b9e-1111-4a4a-9999-123456789abc"]) {
-      expect(STRIPE_COLORS).toContain(stripeOf(id));
-    }
+describe("stripeMap", () => {
+  it("隣どうしは違う色で、新しく足しても前からあるカードの色は変わらない", () => {
+    const three = [todo("c", "3"), todo("b", "2"), todo("a", "1")];
+    const before = stripeMap(three);
+    expect(new Set(before.values()).size).toBe(3);
+    const after = stripeMap([todo("d", "4"), ...three]);
+    for (const id of ["a", "b", "c"]) expect(after.get(id)).toBe(before.get(id));
+    expect(after.get("d")).not.toBe(after.get("c"));
+    expect(STRIPE_COLORS).toContain(after.get("d"));
   });
 });
 

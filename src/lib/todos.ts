@@ -71,13 +71,13 @@ export function dateParts(date: Date): { month: string; day: string; weekday: st
   };
 }
 
-/** カードの左の帯の色（id から決めるので、並べ替えても同じタスクは同じ色） */
+/** カードの左の帯の色。古いものから順に5色を回すので、隣どうしは同じ色にならず、新しく足しても今のカードの色は変わらない */
 export const STRIPE_COLORS = ["#8EC5FF", "#FFB3C7", "#FFD98A", "#9EE0C4", "#C9B6FF"];
 
-export function stripeOf(id: string): string {
-  let hash = 0;
-  for (const ch of id) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-  return STRIPE_COLORS[hash % STRIPE_COLORS.length];
+/** 新しい順に並んだ一覧から、id → 帯の色 を作る */
+export function stripeMap(sortedNewestFirst: Todo[]): Map<string, string> {
+  const n = sortedNewestFirst.length;
+  return new Map(sortedNewestFirst.map((t, i) => [t.id, STRIPE_COLORS[(n - 1 - i) % STRIPE_COLORS.length]]));
 }
 
 /** 消したものを、元にあった場所へ戻す（同じ id がすでにあれば足さない） */

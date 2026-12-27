@@ -11,6 +11,7 @@ import {
   progressOf,
   restoreTodos,
   sortTodos,
+  stripeMap,
   type Filter,
   type Todo,
 } from "@/lib/todos";
@@ -225,6 +226,7 @@ export default function TodoBoard({ supabase, email }: { supabase: SupabaseClien
 
   const progress = progressOf(todos);
   const visible = filterTodos(todos, filter);
+  const stripes = stripeMap(todos);
   const counts: Record<Filter, number> = { all: progress.total, open: progress.open, done: progress.done };
   const date = today ? dateParts(fromKey(today)) : null;
   const circumference = 2 * Math.PI * 26;
@@ -408,6 +410,7 @@ export default function TodoBoard({ supabase, email }: { supabase: SupabaseClien
                     <TodoCard
                       key={todo.id}
                       todo={todo}
+                      stripe={stripes.get(todo.id) ?? "#8EC5FF"}
                       editing={editingId === todo.id}
                       onToggle={() => toggleTodo(todo)}
                       onStartEdit={() => setEditingId(todo.id)}
